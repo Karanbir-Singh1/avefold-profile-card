@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karanbir Singh | Software Engineer</title>
+  <meta name="description" content="Karanbir Singh, software engineer and full-stack developer working with Java, React.js and SQL.">
+  <script>
+    // Apply the preference before first paint. Some private browsers block storage.
+    const systemDark = matchMedia('(prefers-color-scheme: dark)');
+    const root = document.documentElement;
+    let preference;
+    try { preference = localStorage.getItem('ks-theme'); } catch {}
+    if (!['light', 'dark'].includes(preference)) preference = null;
+    root.dataset.theme = preference || (systemDark.matches ? 'dark' : 'light');
+  </script>
+  <style>
+    :root {
+      --silver: #94A3B8;
+      --black: #08090D;
+      --navy: #111827;
+      --gold: #D4AF77;
+      --ivory: #F8F5EF;
+      color-scheme: light;
+      --base: #eee9e0;
+      --light: #fffefa;
+      --shade: #cfb38866;
+      --ink: var(--navy);
+      --body: #52535b;
+      --accent: #81581f;
+      --glass: linear-gradient(148deg, #ffffffdb, #fffaf1bd 55%, #ffffffcc);
+      --edge: linear-gradient(140deg, #b99054, #fffefa 30%, #bd955d 65%, #fff);
+      --medal: radial-gradient(ellipse at 30% 15%, white, #f4e8d4 78%);
+      --metal: linear-gradient(125deg, #67421b, #a87832 48%, #684018 85%);
+      --panel: #fffcf6;
+      --chip: #ffffff69;
+      --line: #91672847;
+      --shadow: #55391926;
+      --grid: #81581f0b;
+      --waves: .76;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --base: var(--black);
+      --light: #263550;
+      --shade: #a4774140;
+      --ink: var(--ivory);
+      --body: #bfc3ce;
+      --accent: #e5c28c;
+      --glass: linear-gradient(145deg, #1b2130bf, #101420e0 56%, #13151dde);
+      --edge: linear-gradient(140deg, #ffe2a9bd, #77654b47 34%, #cba87694 65%, #75624754);
+      --medal: radial-gradient(ellipse at 30% 15%, #2b3241, #0d1019 78%);
+      --metal: linear-gradient(125deg, #c19358, #fff1cc 48%, #c49759 85%);
+      --panel: #161a25;
+      --chip: #ffffff08;
+      --line: #e6c48d40;
+      --shadow: #0007;
+      --grid: color-mix(in srgb, var(--silver) 5%, transparent);
+      --waves: .9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--base);
+      color: var(--ink);
+      font: 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      transition: background-color .35s, color .25s;
+    }
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0/48px 48px,
+                  linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/48px 48px,
+                  radial-gradient(ellipse at 75% 105%, var(--shade), transparent 48%),
+                  radial-gradient(ellipse at 23% 0%, var(--light), transparent 56%);
+    }
+    .ambient::before, .ambient::after {
+      content: "";
+      position: absolute;
+      width: 130%;
+      height: 78%;
+      border-radius: 50%;
+      transform: rotate(-28deg);
+      box-shadow: 0 10px 75px var(--shade), 0 1px 1px var(--line);
+      animation: drift 15s ease-in-out infinite alternate;
+    }
+    .ambient::before { bottom: 58%; right: 18%; }
+    .ambient::after { top: 59%; left: 16%; transform: rotate(151deg); animation-delay: -9s; }
+    @keyframes drift { to { translate: 2% 4%; opacity: .55; } }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 0;
+      padding: 0;
+      transition: transform .2s, box-shadow .25s;
+    }
+    :is(button,a):focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
+    svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .theme {
+      position: absolute;
+      top: clamp(16px, 4vh, 38px);
+      right: clamp(16px, 4vw, 60px);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      width: 88px;
+      height: 46px;
+      border-radius: 30px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--body);
+      box-shadow: 0 5px 22px var(--shadow);
+    }
+    .theme::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(120deg, #f6deb4, var(--gold));
+      transition: transform .32s ease;
+    }
+    .theme[aria-checked="true"]::before { transform: translateX(42px); }
+    .theme svg { position: relative; transition: transform .4s, color .25s; }
+    .theme[aria-checked="true"] .moon, .theme[aria-checked="false"] .sun {
+      color: var(--black);
+      transform: rotate(30deg);
+    }
+    main {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: 40px 14px;
+    }
+    article {
+      position: relative;
+      width: min(100%, 29rem);
+      min-width: 0;
+      --gutter: clamp(16px, 8vw, 46px);
+      padding: 2.1rem var(--gutter) 2rem;
+      text-align: center;
+      border-radius: 30px;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(28px);
+      backdrop-filter: blur(28px);
+      box-shadow: 0 28px 75px -12px var(--shadow), inset 0 1px 24px #ffffff06;
+      animation: arrive .6s ease-out;
+      overflow-wrap: anywhere;
+    }
+    @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+    article::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: var(--edge);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .crest {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 7rem;
+    }
+    .ribbon {
+      position: absolute;
+      width: calc(100% + 2 * var(--gutter, 46px) - 2px);
+      height: 100%;
+      stroke: url(#silk);
+      stroke-width: .65;
+      opacity: var(--waves);
+    }
+    .monogram {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: var(--medal) padding-box, linear-gradient(140deg, #fff4ce, #af7e40, #ffedc8, #b7874f) border-box;
+      box-shadow: 0 10px 30px var(--shadow), 0 0 40px #d4af7721;
+    }
+    .monogram::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid var(--line);
+      border-radius: inherit;
+    }
+    .monogram span {
+      font: 3.15rem/1 Georgia, "Times New Roman", serif;
+      letter-spacing: -.09em;
+      padding-right: .09em;
+      color: transparent;
+      background: var(--metal);
+      background-clip: text;
+    }
+    h1 {
+      font: 400 2.85rem/1.15 Georgia, "Times New Roman", serif;
+      letter-spacing: -.035em;
+      margin: 1.15rem 0 .4rem;
+    }
+    p { margin: 0; }
+    .role { color: var(--accent); font-weight: 500; }
+    .role span { margin: 0 .32em; opacity: .65; }
+    .tagline {
+      max-width: 19rem;
+      margin: .9rem auto 0;
+      line-height: 1.65;
+      color: var(--body);
+      text-wrap: balance;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 1.3rem auto;
+      width: 88%;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+    .divider::after { transform: scaleX(-1); }
+    .divider i { width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+    ul, li, .explore {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+    }
+    ul { list-style: none; padding: 0; margin: 0; flex-wrap: wrap; }
+    li {
+      font-size: .94rem;
+      font-weight: 500;
+      padding: .62rem 1rem;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: var(--chip);
+      gap: .48rem;
+      transition: transform .2s, border-color .2s;
+    }
+    li svg { color: var(--accent); }
+    .explore {
+      width: 100%;
+      min-height: 3.45rem;
+      margin-top: 1.65rem;
+      padding: .75rem;
+      background: linear-gradient(110deg, #cda56c, #f4dbad 48%, var(--gold));
+      box-shadow: inset 0 1px 1px #fff8, 0 6px 22px #b6803329;
+      border-radius: 15px;
+      color: var(--black);
+      font-weight: 600;
+    }
+    @media (hover: hover) {
+      li:hover { transform: translateY(-2px); border-color: var(--gold); }
+      button:hover { transform: translateY(-2px); box-shadow: 0 8px 28px #c196564a; }
+    }
+    button:active { transform: scale(.98); }
+    @media (max-width: 48rem) {
+      main { padding-block: 96px 72px; }
+      .theme { top: 18px; }
+    }
+    @media (max-width: 32rem) {
+      article { --gutter: 5vw; padding-block: 2rem; border-radius: 24px; }
+      .crest { height: 7rem; }
+      .monogram span { font-size: 3.1rem; }
+      h1 { font-size: clamp(2rem, 9.7vw, 2.6rem); margin-top: 1.3rem; }
+      .role { font-size: clamp(.79rem, 3.85vw, 1rem); }
+      .role span { margin: 0 .1em; }
+      .tagline { font-size: .94rem; }
+      .divider { margin-block: 1rem; }
+      ul { gap: 1.6vw; }
+      li { padding: .55rem 2.55vw; font-size: .85rem; gap: .35rem; }
+      li svg { width: 1.1rem; }
+    }
+    @media (max-height: 740px) and (max-width: 48rem) {
+      main { padding-block: 76px 26px; }
+      .theme { top: 14px; }
+    }
+    @media (max-height: 610px) and (max-width: 32rem) {
+      article { padding-block: 1.4rem; }
+      .crest { height: 6rem; }
+      .monogram span { font-size: 2.8rem; }
+      .divider { margin-block: 1rem; }
+    }
+    .monogram img { width: 100%; height: 100%; position: absolute; object-fit: cover; border-radius: inherit; }
+    .category {
+      display: flex;
+      gap: .5rem;
+      align-items: center;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: .85rem;
+      margin: 1.2rem 0 .6rem;
+    }
+    .tags { justify-content: flex-start; gap: .4rem; }
+    .tags li { font-size: .82rem; padding: .28rem .6rem; border-radius: 8px; }
+    html:has(dialog[open]) { overflow: hidden; }
+    html:has(dialog[open]) .ambient::before,
+    html:has(dialog[open]) .ambient::after { animation-play-state: paused; }
+    dialog {
+      padding: 0;
+      width: min(54rem, 94vw);
+      max-width: none;
+      max-height: none;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: var(--panel);
+      box-shadow: 0 24px 80px #0005;
+      --pad: clamp(16px, 3vw, 32px);
+    }
+    dialog[open] { animation: arrive .25s ease-out; }
+    dialog::backdrop { background: #08090dbd; }
+    dialog.closing { animation: leave .18s ease-in forwards; }
+    @keyframes leave { to { opacity: 0; transform: translateY(10px); } }
+    .showcase { display: flex; flex-direction: column; max-height: 90vh; max-height: 90dvh; }
+    .showcase header { padding: var(--pad) var(--pad) 1rem; border-bottom: 1px solid var(--line); }
+    .heading { display: flex; align-items: center; justify-content: space-between; }
+    .heading h2 { font: 400 clamp(1.6rem,4vw,2.35rem)/1.15 Georgia,serif; margin: 0; letter-spacing: -.03em; }
+    .close { display: grid; place-items: center; flex: 0 0 44px; height: 44px; }
+    .close, .filters button { border-radius: 24px; background: var(--chip); border: 1px solid var(--line); }
+    .filters { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
+    .filters button { padding: .45rem .85rem; font-size: .87rem; min-height: 38px; }
+    .filters [aria-pressed=true] { background: var(--gold); color: var(--black); }
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 16px;
+      padding: var(--pad);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scroll-padding: 16px;
+    }
+    .projects:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+    .project {
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: var(--glass);
+      transition: border-color .2s, transform .2s;
+      overflow-wrap: anywhere;
+    }
+    .project:last-child:nth-child(odd) { grid-column: 1/-1; }
+    .project:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .category { margin: 0; font-size: .8rem; letter-spacing: .02em; }
+    .project h3 { font-size: 1.22rem; line-height: 1.3; margin: .7rem 0 .5rem; }
+    .description { color: var(--body); font-size: .94rem; margin-bottom: 1rem; }
+    .project footer { margin-top: auto; }
+    .project a { display: inline-flex; align-items: center; gap: .4rem; margin-right: .9rem; color: var(--accent); font-weight: 600; font-size: .9rem; min-height: 42px; text-underline-offset: 4px; }
+    .project a:hover { color: var(--ink); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (max-width: 42rem) {
+      .projects { grid-template-columns: minmax(0,1fr); }
+      .project { padding: 1rem; }
+      .filters button { font-size: .8rem; padding: .35rem .65rem; }
+      .crest { height: 6rem; }
+      .monogram span { font-size: 2.8rem; }
+      article { padding-block: 1.5rem; }
+    }
+    @media (max-height: 640px) and (max-width: 32rem) {
+      article { padding-block: 1rem; }
+      .crest { height: 4.6rem; }
+      .monogram span { font-size: 2.1rem; }
+      h1, .tagline { margin-top: .55rem; }
+      .divider { margin-block: .75rem; }
+      .explore { min-height: 46px; margin-top: 1rem; }
+    }
+    @media (max-height: 480px) {
+      .showcase { overflow: auto; display: block; }
+      .projects { overflow: visible; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    @media (forced-colors: active) {
+      .monogram span { color: CanvasText; }
+      button, article { border: 1px solid ButtonText; }
+      .theme::before { outline: 1px solid ButtonText; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <button class="theme" type="button" role="switch" aria-label="Dark mode" aria-checked="false">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.3 9.3 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg>
+  </button>
+  <main>
+    <article aria-labelledby="name">
+      <div class="crest" aria-hidden="true">
+        <svg class="ribbon" viewBox="0 0 464 136" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="silk">
+              <stop stop-color="#ae8145" stop-opacity=".25"/>
+              <stop offset=".22" stop-color="#d4af77"/>
+              <stop offset=".5" stop-color="#a47232"/>
+              <stop offset=".78" stop-color="#d4af77"/>
+              <stop offset="1" stop-color="#ae8145" stop-opacity=".25"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="monogram"><span>KS</span></div>
+      </div>
+      <h1 id="name">Karanbir Singh</h1>
+      <p class="role">Software Engineer <span>|</span> Full-Stack Developer</p>
+      <p class="tagline">Engineering intelligent, scalable and user-centric digital experiences.</p>
+      <div class="divider" aria-hidden="true"><i></i></div>
+      <ul id="skills" role="list" aria-label="Technical skills"></ul>
+      <button type="button" class="explore" aria-haspopup="dialog">
+        Explore My Projects
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+    </article>
+  </main>
+  <dialog aria-labelledby="showcase-title">
+    <div class="showcase">
+      <header>
+        <div class="heading">
+          <h2 id="showcase-title">My Projects</h2>
+          <button class="close" aria-label="Close projects" autofocus>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+          </button>
+        </div>
+        <div class="filters" role="group" aria-label="Filter projects"></div>
+        <span class="sr-only" role="status"></span>
+      </header>
+      <div class="projects" tabindex="0" role="region" aria-label="Project results"></div>
+    </div>
+  </dialog>
+  <script>
+    // Draw a static fan of fine curves once, without a continuous rendering loop.
+    const ribbon = document.querySelector('.ribbon');
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const path = document.createElementNS(ribbon.namespaceURI, 'path');
+      path.setAttribute('d', `M0 ${28 + 72*t} C90 ${-8 + 152*t} 124 ${151 - 125*t} 232 68
+        C340 ${-15 + 125*t} 374 ${144 - 152*t} 464 ${108 - 72*t}`);
+      ribbon.append(path);
+    }
+
+    const toggle = document.querySelector('.theme');
+    function applyTheme() {
+      const dark = preference ? preference === 'dark' : systemDark.matches;
+      root.dataset.theme = dark ? 'dark' : 'light';
+      toggle.setAttribute('aria-checked', String(dark));
+    }
+    applyTheme();
+    systemDark.addEventListener('change', applyTheme);
+    toggle.addEventListener('click', () => {
+      preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      try { localStorage.setItem('ks-theme', preference); } catch {}
+    });
+
+    const skills = [
+      { name: 'Java', icon: 'java' },
+      { name: 'React.js', icon: 'react' },
+      { name: 'SQL', icon: 'database' }
+    ];
+    const projects = [
+      {
+        name: 'DevToolBox', category: 'Developer Tools', icon: 'tools', filters: ['Developer Tools'],
+        description: 'A browser-based productivity platform offering free utilities for developers, programmers, writers and everyday users.',
+        website: 'https://www.devtool.quest/', github: ''
+      },
+      {
+        name: 'PromptCraft', category: 'AI Tools', icon: 'spark', filters: ['AI'],
+        description: 'A multilingual AI prompt generation platform designed for content creators, developers and digital professionals.',
+        website: 'https://www.promptcrafts.site/', github: ''
+      },
+      {
+        name: 'Sentinel AI Assistant', category: 'Generative AI', icon: 'spark', filters: ['AI'],
+        description: 'An intelligent conversational AI assistant featuring real-time responses, conversation management and a modern chat interface.',
+        tech: ['React.js', 'Gemini API', 'Context API', 'JavaScript'], github: ''
+      },
+      {
+        name: 'Intrusion Detection & Human Alert System', category: 'AI & Cybersecurity',
+        icon: 'shield', filters: ['AI', 'Cybersecurity'],
+        description: 'A computer vision-based human detection system that monitors camera input and sends automated SMS alerts when intrusion conditions are detected.',
+        tech: ['Python', 'OpenCV', 'CVZone', 'Twilio API'], github: ''
+      },
+      {
+        name: 'Multi-Step Loan Application', category: 'Full-Stack Development', icon: 'window', filters: ['Full-Stack'],
+        description: 'A full-stack loan application platform featuring multi-step forms, validation, application management and role-based functionality.',
+        tech: ['React.js', 'Node.js', 'Express.js', 'MongoDB'], github: ''
+      }
+    ];
+    const paths = {
+      java: 'M14 1c1 4-8 4-3 9m6-6c-1 2-6 3-3 6M4 12q7 2 13 0l-1.5 6q-5 2-10 0ZM18 12c5-2 4 4-1 5M2 20q8 4 19 0',
+      react: 'M1 12a11 4 0 1 0 22 0a11 4 0 1 0-22 0M6.5 2.47a11 4 60 1 0 11 19.06a11 4 60 1 0-11-19.06M17.5 2.47a11 4 120 1 0-11 19.06a11 4 120 1 0 11-19.06M11.3 12h1.4',
+      window: 'M3 4h18v16H3zM3 9h18M6 6.5h1',
+      database: 'M4 6c0-5 16-5 16 0s-16 5-16 0v12c0 5 16 5 16 0V6M4 12c0 5 16 5 16 0',
+      spark: 'M10 3Q10 13 2 13q8 0 8 9 0-9 9-9-9 0-9-10ZM19 2v6m-3-3h6',
+      tools: 'M3 7h18v13H3zM8 7V4h8v3M3 12h18M9 12v2m6-2v2',
+      shield: 'M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM9 12l2 2 4-5',
+      external: 'M6 18 18 6M7 6h11v11'
+    };
+    function element(tag, className, text = '') {
+      const node = document.createElement(tag);
+      node.className = className;
+      node.textContent = text;
+      return node;
+    }
+    function icon(key) {
+      const svg = document.createElementNS(ribbon.namespaceURI, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS(svg.namespaceURI, 'path');
+      path.setAttribute('d', paths[key]);
+      svg.append(path);
+      return svg;
+    }
+    function badges(items) {
+      const list = element('ul', 'tags');
+      list.setAttribute('role', 'list');
+      items.forEach(item => list.append(element('li', '', item)));
+      return list;
+    }
+
+    const skillList = document.querySelector('#skills');
+    for (const skill of skills) {
+      const badge = element('li', '', skill.name);
+      badge.prepend(icon(skill.icon));
+      skillList.append(badge);
+    }
+
+    const dialog = document.querySelector('dialog');
+    const results = dialog.querySelector('.projects');
+    const filters = dialog.querySelector('.filters');
+    const opener = document.querySelector('.explore');
+
+    function addLink(container, address, title, projectName) {
+      if (!address) return;
+      let url;
+      try { url = new URL(address); } catch { return; }
+      if (url.protocol !== 'https:' || url.username || url.password) return;
+      if (title === 'GitHub' && (url.host !== 'github.com' ||
+          !/^\/[a-z0-9-]+\/[a-z0-9_.-]+\/?$/i.test(url.pathname))) return;
+      const link = element('a', '', title);
+      link.href = url.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', title + ' for ' + projectName + ' (opens in a new tab)');
+      link.append(icon('external'));
+      container.append(link);
+    }
+
+    function renderProjects(filter) {
+      results.replaceChildren();
+      for (const button of filters.children) {
+        button.setAttribute('aria-pressed', String(button.textContent === filter));
+      }
+      for (const project of projects) {
+        if (filter !== 'All' && !project.filters.includes(filter)) continue;
+        const card = element('section', 'project');
+        const category = element('p', 'category', project.category);
+        category.prepend(icon(project.icon));
+        const footer = element('footer', '');
+        if (project.tech) footer.append(badges(project.tech));
+        addLink(footer, project.website, 'Visit Website', project.name);
+        addLink(footer, project.github, 'GitHub', project.name);
+        card.append(category, element('h3', '', project.name),
+          element('p', 'description', project.description), footer);
+        results.append(card);
+      }
+      results.scrollTop = 0;
+      dialog.querySelector('[role=status]').textContent = 'Projects shown: ' + results.childElementCount;
+    }
+    for (const filter of ['All', 'Full-Stack', 'AI', 'Developer Tools', 'Cybersecurity']) {
+      const button = element('button', '', filter);
+      button.onclick = () => renderProjects(filter);
+      filters.append(button);
+    }
+    opener.onclick = () => {
+      renderProjects('All');
+      dialog.showModal();
+      dialog.querySelector('.showcase').scrollTop = 0;
+    };
+
+    async function dismiss() {
+      if (dialog.classList.contains('closing')) return;
+      dialog.classList.add('closing');
+      await Promise.allSettled(dialog.getAnimations().map(animation => animation.finished));
+      dialog.close();
+      dialog.classList.remove('closing');
+      opener.focus({ preventScroll: true });
+    }
+    dialog.querySelector('.close').onclick = dismiss;
+    dialog.oncancel = event => {
+      event.preventDefault();
+      dismiss();
+    };
+    dialog.onclick = event => {
+      if (event.target === dialog) dismiss();
+    };
+    // Wrap focus at both ends, including after a filter removes external links.
+    dialog.onkeydown = event => {
+      if (event.key !== 'Tab') return;
+      const stops = dialog.querySelectorAll('button, [tabindex="0"], a[href]');
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      if (document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    };
+  </script>
+</body>
+</html>
